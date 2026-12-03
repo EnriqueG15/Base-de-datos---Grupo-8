@@ -229,7 +229,45 @@
 
     </main>
 
-  <script src="/static/modulos_1_2.js"></script>
-  <script src="/static/modulos_3_4.js"></script>
-</body>
-</html>
+        <form id="form-pallet-ticket" class="card">
+          <h3>Empacar Ticket en Pallet (RN16 - RN17)</h3>
+          <select name="id_pallet" id="sel-pallet-pt" required></select>
+          <select name="id_ticket" id="sel-ticket-pt" required></select>
+          <input name="peso_kg" type="number" step="0.01" placeholder="Peso aportado (kg)" required>
+          <input name="cajas" type="number" min="1" placeholder="Número de cajas" required>
+          <button type="submit">Asignar Ticket</button>
+        </form>
+
+        <form id="form-contenedor" class="card">
+          <h3>Registrar Contenedor Reefer (RN19)</h3>
+          <input name="codigo_contenedor" maxlength="11" placeholder="Código (ej. MSKU1234567)" required>
+          <input name="puerto_salida" placeholder="Puerto salida (Chancay / Callao)" required>
+          <input name="naviera" placeholder="Naviera" required>
+          <input name="temperatura_c" type="number" step="0.1" placeholder="Temperatura (°C)" required>
+          <input name="puerto_destino" placeholder="Puerto destino" required>
+          <button type="submit">Crear Contenedor</button>
+        </form>
+
+        <form id="form-contenedor-pallet" class="card">
+          <h3>Consolidar Pallet en Contenedor (RN18)</h3>
+          <select name="id_contenedor" id="sel-cont-cp" required></select>
+          <select name="id_pallet" id="sel-pallet-cp" required></select>
+          <button type="submit">Consolidar Pallet</button>
+        </form>
+      </div>
+
+      <form id="form-trazabilidad" class="card">
+        <h3>Buscador de Trazabilidad Inversa (RN20)</h3>
+        <select id="traza-tipo">
+          <option value="contenedor">Por Contenedor</option>
+          <option value="pallet">Por Código QR / GS1</option>
+        </select>
+        <input id="traza-codigo" placeholder="Código de contenedor o pallet (ej. MSKU1234567)" required>
+        <button type="submit">Buscar Trazabilidad</button>
+      </form>
+
+      <table>
+        <thead><tr><th>Contenedor</th><th>Naviera / Destino</th><th>Pallet</th><th>Ticket</th><th>Lote / Cultivo</th><th>Parcela</th><th>Productor</th></tr></thead>
+        <tbody id="tabla-trazabilidad"></tbody>
+      </table>
+    </section>
