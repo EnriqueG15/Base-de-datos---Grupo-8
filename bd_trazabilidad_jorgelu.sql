@@ -36,7 +36,7 @@ CREATE TABLE productor (
     CONSTRAINT pk_productor PRIMARY KEY (id_productor),
     CONSTRAINT uq_productor_documento UNIQUE (tipo_documento, numero_documento),
     CONSTRAINT fk_productor_cooperativa FOREIGN KEY (id_cooperativa)
-        REFERENCES cooperativa (id_cooperativa) ON UPDATE CASCADE ON DELETE RESTRICT,
+		REFERENCES cooperativa (id_cooperativa) ON UPDATE RESTRICT ON DELETE RESTRICT,
     CONSTRAINT ck_productor_documento CHECK (
         (tipo_documento = 'DNI' AND numero_documento REGEXP '^[0-9]{8}$') OR
         (tipo_documento = 'RUC' AND numero_documento REGEXP '^[0-9]{11}$')

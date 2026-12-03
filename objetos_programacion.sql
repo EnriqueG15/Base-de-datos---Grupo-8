@@ -2,9 +2,7 @@ USE bd_trazabilidad_jorgelu;
 
 SET SQL_MODE = 'STRICT_ALL_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION';
 
--- ============================================================================
 -- 1. ROLES Y USUARIOS DE BASE DE DATOS
--- ============================================================================
 DROP ROLE IF EXISTS 'rol_admin_ti', 'rol_inspector_campo', 'rol_operador_acopio', 'rol_logistica_exportacion';
 CREATE ROLE 'rol_admin_ti', 'rol_inspector_campo', 'rol_operador_acopio', 'rol_logistica_exportacion';
 
@@ -27,9 +25,7 @@ SET DEFAULT ROLE ALL TO
 
 FLUSH PRIVILEGES;
 
--- ============================================================================
 -- 2. PROCEDIMIENTOS ALMACENADOS - MODULO 1
--- ============================================================================
 DELIMITER $$
 
 DROP PROCEDURE IF EXISTS sp_registrar_cooperativa$$
@@ -192,9 +188,7 @@ BEGIN
     );
 END$$
 
--- ============================================================================
 -- 3. TRIGGERS - MODULO 2 (INSPECCION FITOSANITARIA)
--- ============================================================================
 DROP TRIGGER IF EXISTS trg_calcular_carencia$$
 CREATE TRIGGER trg_calcular_carencia
 BEFORE INSERT ON aplicacion_fitosanitaria
@@ -244,9 +238,7 @@ BEGIN
     END IF;
 END$$
 
--- ============================================================================
 -- 4. PROCEDIMIENTOS ALMACENADOS - MODULO 3 (ACOPIO Y CALIDAD)
--- ============================================================================
 DROP PROCEDURE IF EXISTS sp_registrar_ticket_acopio$$
 CREATE PROCEDURE sp_registrar_ticket_acopio (
     IN p_id_lote INT,
@@ -305,9 +297,7 @@ BEGIN
     WHERE id_ticket = p_id_ticket;
 END$$
 
--- ============================================================================
 -- 5. TRIGGERS Y PROCEDIMIENTOS - MODULO 4 (EMPAQUE Y EMBARQUE)
--- ============================================================================
 DROP TRIGGER IF EXISTS trg_validar_empaque_pallet_ticket$$
 CREATE TRIGGER trg_validar_empaque_pallet_ticket
 BEFORE INSERT ON pallet_ticket_detalle
@@ -459,9 +449,7 @@ END$$
 
 DELIMITER ;
 
--- ============================================================================
 -- 6. VISTA MAESTRA DE TRAZABILIDAD INVERSA (RN20)
--- ============================================================================
 CREATE OR REPLACE VIEW vw_trazabilidad_inversa AS
 SELECT
     c.id_contenedor,
