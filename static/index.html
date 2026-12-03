@@ -133,18 +133,101 @@
       </table>
     </section>
 
-    <!-- ==================== MÓDULO 3 (INTEGRANTE 5) ==================== -->
+<!-- ==================== MÓDULO 3  ==================== -->
     <section id="tab3" class="tab-content">
       <h2>Módulo 3: Acopio, Pesaje y Control de Calidad</h2>
-      <p>Espacio asignado al Integrante 5 (consumir /api/tickets y /api/evaluaciones en modulos_3_4.js).</p>
+      <div class="grid">
+        <form id="form-ticket" class="card">
+          <h3>Registrar Ticket de Acopio (RN11)</h3>
+          <select name="id_lote" id="sel-lote-ticket" required></select>
+          <select name="id_planta" id="sel-planta-ticket" required></select>
+          <select name="id_acta" id="sel-acta-ticket" required></select>
+          <select name="id_tarifa" id="sel-tarifa-ticket" required></select>
+          <input name="peso_bruto" type="number" step="0.01" placeholder="Peso Bruto (kg)" required>
+          <input name="tara" type="number" step="0.01" placeholder="Tara (kg)" required>
+          <button type="submit">Registrar Ticket</button>
+        </form>
+
+        <form id="form-evaluacion" class="card">
+          <h3>Evaluación de Calidad y Descarte (RN12 - RN13)</h3>
+          <select name="id_ticket" id="sel-ticket-eval" required></select>
+          <input name="porcentaje_descarte" type="number" step="0.01" min="0" max="100" placeholder="% Descarte" required>
+          <select name="causa_descarte" required>
+            <option value="PLAGA">PLAGA</option>
+            <option value="DEFORMIDAD">DEFORMIDAD</option>
+            <option value="FRUTA_MADURA">FRUTA_MADURA</option>
+            <option value="OTRO">OTRO</option>
+          </select>
+          <input name="observaciones" placeholder="Observaciones (opcional)">
+          <button type="submit">Evaluar y Calcular Neto</button>
+        </form>
+      </div>
+
+      <h3>Tickets de Acopio y Liquidación de Peso Neto</h3>
+      <table>
+        <thead><tr><th>ID</th><th>Lote</th><th>Planta</th><th>Bruto</th><th>Tara</th><th>% Desc.</th><th>Causa</th><th>Neto Pagable</th><th>Estado</th></tr></thead>
+        <tbody id="tabla-tickets"></tbody>
+      </table>
     </section>
 
-    <!-- ==================== MÓDULO 4 (INTEGRANTE 5) ==================== -->
+    <!-- ==================== MÓDULO 4 ==================== -->
     <section id="tab4" class="tab-content">
       <h2>Módulo 4: Empaque, Embarque y Trazabilidad Inversa</h2>
-      <p>Espacio asignado al Integrante 5 (consumir /api/pallets, /api/contenedores y /api/trazabilidad/... en modulos_3_4.js).</p>
+      <div class="grid">
+        <form id="form-pallet" class="card">
+          <h3>Crear Pallet (RN15)</h3>
+          <select name="id_planta" id="sel-planta-pallet" required></select>
+          <select name="tipo_codigo" required>
+            <option value="GS1_128">GS1_128</option>
+            <option value="QR">QR</option>
+          </select>
+          <button type="submit">Generar Pallet</button>
+        </form>
+
+        <form id="form-pallet-ticket" class="card">
+          <h3>Empacar Ticket en Pallet (RN16 - RN17)</h3>
+          <select name="id_pallet" id="sel-pallet-pt" required></select>
+          <select name="id_ticket" id="sel-ticket-pt" required></select>
+          <input name="peso_kg" type="number" step="0.01" placeholder="Peso aportado (kg)" required>
+          <input name="cajas" type="number" min="1" placeholder="Número de cajas" required>
+          <button type="submit">Asignar Ticket</button>
+        </form>
+
+        <form id="form-contenedor" class="card">
+          <h3>Registrar Contenedor Reefer (RN19)</h3>
+          <input name="codigo_contenedor" maxlength="11" placeholder="Código (ej. MSKU1234567)" required>
+          <input name="puerto_salida" placeholder="Puerto salida (Chancay / Callao)" required>
+          <input name="naviera" placeholder="Naviera" required>
+          <input name="temperatura_c" type="number" step="0.1" placeholder="Temperatura (°C)" required>
+          <input name="puerto_destino" placeholder="Puerto destino" required>
+          <button type="submit">Crear Contenedor</button>
+        </form>
+
+        <form id="form-contenedor-pallet" class="card">
+          <h3>Consolidar Pallet en Contenedor (RN18)</h3>
+          <select name="id_contenedor" id="sel-cont-cp" required></select>
+          <select name="id_pallet" id="sel-pallet-cp" required></select>
+          <button type="submit">Consolidar Pallet</button>
+        </form>
+      </div>
+
+      <form id="form-trazabilidad" class="card">
+        <h3>Buscador de Trazabilidad Inversa (RN20)</h3>
+        <select id="traza-tipo">
+          <option value="contenedor">Por Contenedor</option>
+          <option value="pallet">Por Código QR / GS1</option>
+        </select>
+        <input id="traza-codigo" placeholder="Código de contenedor o pallet (ej. MSKU1234567)" required>
+        <button type="submit">Buscar Trazabilidad</button>
+      </form>
+
+      <table>
+        <thead><tr><th>Contenedor</th><th>Naviera / Destino</th><th>Pallet</th><th>Ticket</th><th>Lote / Cultivo</th><th>Parcela</th><th>Productor</th></tr></thead>
+        <tbody id="tabla-trazabilidad"></tbody>
+      </table>
     </section>
-  </main>
+
+    </main>
 
   <script src="/static/modulos_1_2.js"></script>
   <script src="/static/modulos_3_4.js"></script>

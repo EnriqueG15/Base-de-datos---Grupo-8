@@ -305,3 +305,136 @@ def post_acta(d: ActaIn):
         conn.rollback(); handle_db_error(e)
     finally:
         conn.close()
+
+
+# MÓDULO 3: ACOPIO, PESAJE Y CALIDAD
+@app.get("/api/plantas")
+def get_plantas():
+    return fetch_all("SELECT * FROM planta_acopio ORDER BY id_planta")
+
+@app.get("/api/tarifas")
+def get_tarifas():
+    return fetch_all("""
+        SELECT ta.*, c.nombre_comun, c.variedad
+        FROM tarifario_acopio ta INNER JOIN cultivo c ON c.id_cultivo = ta.id_cultivo
+        ORDER BY ta.id_tarifa
+    """)
+
+@app.get("/api/tickets")
+def get_tickets():
+    return fetch_all("""
+        SELECT t.*, l.codigo_lote, p.nombre_planta,
+               e.porcentaje_descarte, e.causa_descarte, e.peso_descarte, e.peso_neto_pagable
+        FROM ticket_acopio t
+        INNER JOIN lote_agricola l ON l.id_lote = t.id_lote
+        INNER JOIN planta_acopio p ON p.id_planta = t.id_planta
+        LEFT JOIN evaluacion_calidad_descarte e ON e.id_ticket = t.id_ticket
+        ORDER BY t.id_ticket DESC
+    """)
+
+@app.post("/api/tickets")
+def post_ticket(d: TicketIn):
+    conn = get_conn()
+    try:
+        cur = conn.cursor()
+        cur.callproc("sp_registrar_ticket_acopio", (d.id_lote, d.id_planta, d.id_acta, d.id_tarifa, d.peso_bruto, d.tara))
+        conn.commit()
+        return {"mensaje": "Ticket de acopio registrado correctamente."}
+    except Error as e:
+        conn.rollback(); handle_db_error(e)
+    finally:
+        conn.close()
+
+@app.post("/api/evaluaciones")
+def post_evaluacion(d: EvaluacionIn):
+    conn = get_conn()
+    try:
+        cur = conn.cursor()
+        cur.callproc("sp_registrar_evaluacion_calidad", (d.id_ticket, d.porcentaje_descarte, d.causa_descarte, d.observaciones))
+        conn.commit()
+        return {"mensaje": "Evaluación registrada y peso neto pagable calculado."}
+    except Error as e:
+        conn.rollback(); handle_db_error(e)
+    finally:
+        conn.close()
+
+# MÓDULO 4: EMPAQUE, EMBARQUE Y TRAZABILIDAD
+@app.get("/api/pallets")
+def get_pallets():
+    return fetch_all("""
+        SELECT p.*, pl.nombre_planta
+        FROM pallet p INNER JOIN planta_acopio pl ON pl.id_planta = p.id_planta
+        ORDER BY p.id_pallet DESC
+    """)
+
+@app.post("/api/pallets")
+def post_pallet(d: PalletIn):
+    conn = get_conn()
+    try:
+        cur = conn.cursor()
+        cur.callproc("sp_crear_pallet", (d.id_planta, d.tipo_codigo, 0))
+        conn.commit()
+        return {"mensaje": "Pallet generado correctamente."}
+    except Error as e:
+        conn.rollback(); handle_db_error(e)
+    finally:
+        conn.close()
+
+@app.post("/api/pallets/asignar-ticket")
+def post_pallet_ticket(d: PalletTicketIn):
+    conn = get_conn()
+    try:
+        cur = conn.cursor()
+        cur.callproc("sp_agregar_ticket_a_pallet", (d.id_pallet, d.id_ticket, d.peso_kg, d.cajas))
+        conn.commit()
+        return {"mensaje": "Ticket asignado al pallet correctamente."}
+    except Error as e:
+        conn.rollback(); handle_db_error(e)
+    finally:
+        conn.close()
+
+@app.get("/api/contenedores")
+def get_contenedores():
+    return fetch_all("SELECT * FROM contenedor_maritimo ORDER BY id_contenedor DESC")
+
+@app.post("/api/contenedores")
+def post_contenedor(d: ContenedorIn):
+    conn = get_conn()
+    try:
+        cur = conn.cursor()
+        cur.callproc("sp_crear_contenedor", (d.codigo_contenedor, d.puerto_salida, d.naviera, d.temperatura_c, d.puerto_destino, 0))
+        conn.commit()
+        return {"mensaje": "Contenedor registrado correctamente."}
+    except Error as e:
+        conn.rollback(); handle_db_error(e)
+    finally:
+        conn.close()
+
+@app.post("/api/contenedores/asignar-pallet")
+def post_contenedor_pallet(d: ContenedorPalletIn):
+    conn = get_conn()
+    try:
+        cur = conn.cursor()
+        cur.callproc("sp_asignar_pallet_contenedor", (d.id_contenedor, d.id_pallet))
+        conn.commit()
+        return {"mensaje": "Pallet consolidado en el contenedor."}
+    except Error as e:
+        conn.rollback(); handle_db_error(e)
+    finally:
+        conn.close()
+
+@app.get("/api/trazabilidad")
+def get_trazabilidad(tipo: str, codigo: str):
+    conn = get_conn()
+    try:
+        cur = conn.cursor(dictionary=True)
+        proc = "sp_trazabilidad_contenedor" if tipo == "contenedor" else "sp_trazabilidad_pallet"
+        cur.callproc(proc, (codigo,))
+        data = []
+        for r in cur.stored_results():
+            data.extend(r.fetchall())
+        return data
+    except Error as e:
+        handle_db_error(e)
+    finally:
+        conn.close()

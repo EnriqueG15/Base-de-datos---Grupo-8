@@ -27,6 +27,7 @@ async function enviarForm(formId, url, transformFn) {
       mostrarAlerta(data.mensaje, false);
       e.target.reset();
       cargarModulos1y2();
+      if (typeof cargarModulos3y4 === 'function') cargarModulos3y4();
     } catch (err) {
       mostrarAlerta(err.message, true);
     }
