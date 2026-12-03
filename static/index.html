@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Sistema de Trazabilidad Agroexportadora - Jorgelu SAC</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header>
+    <h1>Exportaciones Peruanas Jorgelu SAC</h1>
+    <p>Sistema de Trazabilidad Agroexportadora y Auditoría de Acopio</p>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab-btn active" onclick="abrirTab('tab1', this)">1. Productores y Parcelas</button>
+    <button class="tab-btn" onclick="abrirTab('tab2', this)">2. Inspección Fitosanitaria</button>
+    <button class="tab-btn" onclick="abrirTab('tab3', this)">3. Acopio y Calidad</button>
+    <button class="tab-btn" onclick="abrirTab('tab4', this)">4. Empaque y Trazabilidad</button>
+  </nav>
+
+  <div id="alerta" class="alerta oculto"></div>
+
+  <main>
+    <!-- ==================== MÓDULO 1 (INTEGRANTE 4) ==================== -->
+    <section id="tab1" class="tab-content active">
+      <h2>Módulo 1: Productores, Parcelas y Lotes</h2>
+
+      <div class="grid">
+        <form id="form-cooperativa" class="card">
+          <h3>Registrar Cooperativa</h3>
+          <input name="ruc" placeholder="RUC (11 dígitos)" required>
+          <input name="razon_social" placeholder="Razón Social" required>
+          <input name="direccion" placeholder="Dirección">
+          <input name="ubigeo" placeholder="Ubigeo (6 dígitos)">
+          <input name="telefono" placeholder="Teléfono">
+          <input name="correo_electronico" placeholder="Correo">
+          <button type="submit">Guardar Cooperativa</button>
+        </form>
+
+        <form id="form-productor" class="card">
+          <h3>Registrar Productor</h3>
+          <select name="tipo_asociacion" required>
+            <option value="SOCIO_COOPERATIVA">Socio de Cooperativa</option>
+            <option value="INDEPENDIENTE">Independiente</option>
+            <option value="PROVEEDOR_DIRECTO">Proveedor Directo</option>
+          </select>
+          <select name="id_cooperativa" id="sel-coop"><option value="">-- Sin cooperativa --</option></select>
+          <select name="tipo_documento" required>
+            <option value="DNI">DNI (8 dígitos)</option>
+            <option value="RUC">RUC (11 dígitos)</option>
+          </select>
+          <input name="numero_documento" placeholder="Número DNI/RUC" required>
+          <input name="nombre_completo" placeholder="Nombre completo / Razón social" required>
+          <input name="telefono" placeholder="Teléfono" required>
+          <input name="banco" placeholder="Banco (ej. BCP, BBVA)" required>
+          <select name="tipo_cuenta" required>
+            <option value="AHORROS">Ahorros</option>
+            <option value="CORRIENTE">Corriente</option>
+          </select>
+          <input name="numero_cuenta" placeholder="Número de cuenta" required>
+          <input name="cci" placeholder="CCI (20 dígitos, opcional)">
+          <button type="submit">Guardar Productor</button>
+        </form>
+
+        <form id="form-parcela" class="card">
+          <h3>Registrar Parcela</h3>
+          <select name="id_productor" id="sel-prod" required></select>
+          <input name="codigo_catastral" placeholder="Código Catastral SUNARP" required>
+          <input name="ubigeo" placeholder="Ubigeo (6 dígitos)" required>
+          <input name="sector_agricola" placeholder="Sector Agrícola" required>
+          <input name="area_hectareas" type="number" step="0.01" placeholder="Área (ha)" required>
+          <textarea name="poligono_wkt" rows="2" placeholder="POLYGON((-75.73 -14.08, -75.72 -14.08, -75.72 -14.07, -75.73 -14.07, -75.73 -14.08))" required></textarea>
+          <button type="submit">Guardar Parcela</button>
+        </form>
+
+        <form id="form-lote" class="card">
+          <h3>Registrar Lote Agrícola</h3>
+          <select name="id_parcela" id="sel-parc" required></select>
+          <select name="id_cultivo" id="sel-cult" required></select>
+          <input name="codigo_lote" placeholder="Código Lote (ej. LOTE-B1)" required>
+          <label>Fecha Siembra:</label><input name="fecha_siembra" type="date" required>
+          <label>Fecha Poda (opcional):</label><input name="fecha_poda" type="date">
+          <input name="edad_plantas_anios" type="number" step="0.1" placeholder="Edad plantas (años)" required>
+          <input name="rendimiento_estimado_tn" type="number" step="0.1" placeholder="Rendimiento estimado (tn)" required>
+          <button type="submit">Guardar Lote</button>
+        </form>
+      </div>
+
+      <h3>Lotes Agrícolas Registrados</h3>
+      <table>
+        <thead><tr><th>ID</th><th>Lote</th><th>Parcela</th><th>Cultivo</th><th>Rendimiento (tn)</th><th>Estado</th></tr></thead>
+        <tbody id="tabla-lotes"></tbody>
+      </table>
+    </section>
+
+    <!-- ==================== MÓDULO 2 (INTEGRANTE 4) ==================== -->
+    <section id="tab2" class="tab-content">
+      <h2>Módulo 2: Certificaciones e Inspección Fitosanitaria</h2>
+
+      <div class="grid">
+        <form id="form-aplicacion" class="card">
+          <h3>Registrar Aplicación Fitosanitaria (RN7)</h3>
+          <select name="id_lote" id="sel-lote-fito" required></select>
+          <select name="id_fitosanitario" id="sel-fito" required></select>
+          <label>Fecha de Aplicación:</label><input name="fecha_aplicacion" type="date" required>
+          <button type="submit">Registrar Aplicación</button>
+        </form>
+
+        <form id="form-acta" class="card">
+          <h3>Emitir Acta de Inspección Pre-Cosecha (RN8 - RN10)</h3>
+          <select name="id_lote" id="sel-lote-acta" required></select>
+          <select name="id_inspector" id="sel-insp" required></select>
+          <label>Fecha Inspección:</label><input name="fecha_inspeccion" type="date" required>
+          <label>Fecha Cosecha Planificada:</label><input name="fecha_cosecha_planificada" type="date" required>
+          <select name="resultado" required>
+            <option value="APROBADO">APROBADO</option>
+            <option value="RECHAZADO">RECHAZADO</option>
+          </select>
+          <button type="submit">Emitir Acta</button>
+        </form>
+      </div>
+
+      <h3>Aplicaciones Fitosanitarias (Carencia Química)</h3>
+      <table>
+        <thead><tr><th>ID</th><th>Lote</th><th>Producto</th><th>Días Carencia</th><th>F. Aplicación</th><th>F. Liberación (Trigger)</th></tr></thead>
+        <tbody id="tabla-aplicaciones"></tbody>
+      </table>
+
+      <h3>Actas de Inspección Pre-Cosecha</h3>
+      <table>
+        <thead><tr><th>ID</th><th>Lote</th><th>Inspector</th><th>F. Inspección</th><th>F. Cosecha Plan.</th><th>Resultado</th></tr></thead>
+        <tbody id="tabla-actas"></tbody>
+      </table>
+    </section>
+
+    <!-- ==================== MÓDULO 3 (INTEGRANTE 5) ==================== -->
+    <section id="tab3" class="tab-content">
+      <h2>Módulo 3: Acopio, Pesaje y Control de Calidad</h2>
+      <p>Espacio asignado al Integrante 5 (consumir /api/tickets y /api/evaluaciones en modulos_3_4.js).</p>
+    </section>
+
+    <!-- ==================== MÓDULO 4 (INTEGRANTE 5) ==================== -->
+    <section id="tab4" class="tab-content">
+      <h2>Módulo 4: Empaque, Embarque y Trazabilidad Inversa</h2>
+      <p>Espacio asignado al Integrante 5 (consumir /api/pallets, /api/contenedores y /api/trazabilidad/... en modulos_3_4.js).</p>
+    </section>
+  </main>
+
+  <script src="/static/modulos_1_2.js"></script>
+  <script src="/static/modulos_3_4.js"></script>
+</body>
+</html>
